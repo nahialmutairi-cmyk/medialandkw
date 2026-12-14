@@ -245,6 +245,12 @@ console.log('robots.txt generated successfully!');
 
 // Generate Netlify redirects so prerendered HTML wins before the SPA fallback.
 console.log('Generating _redirects...');
+// Private routes have no server-rendered React tree. Never hydrate the public homepage here.
+const privateShell = stripSeoHeadTags(baseTemplate).replace(
+  "</head>",
+  '<title>Media Land</title><meta name="robots" content="noindex,nofollow" /></head>',
+);
+fs.writeFileSync(path.join(DIST_DIR, "private-shell.html"), privateShell);
 const redirectLines = [
   'http://medialandkw.netlify.app/*    https://medialandkw.online/:splat    301!',
   'https://medialandkw.netlify.app/*   https://medialandkw.online/:splat    301!',
@@ -253,6 +259,9 @@ const redirectLines = [
   ...allRoutes
     .filter(route => route !== '/')
     .map(route => `${route}    ${route}/index.html    200`),
+  '/admin/client-portals    /private-shell.html    200',
+  '/admin/client-portals/    /private-shell.html    200',
+  '/portal/*    /private-shell.html    200',
   '/u/*    /index.html    200',
   '/*    /index.html    200'
 ];
